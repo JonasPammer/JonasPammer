@@ -219,7 +219,7 @@ The blog uses Kroki for diagram generation. **Historical Context:**
 
 **Metrics Workflow (`.github/workflows/metrics.yml`):**
 - Triggers: Daily at midnight UTC, push to master, manual dispatch
-- Dependencies: `METRICS_TOKEN` and `WAKATIME_TOKEN` repository secrets
+- Dependencies: none, it runs on the workflow's own token. WakaTime stays off until the repository secret `WAKATIME_TOKEN` holds an OAuth token (https://wakatime.com/oauth)
 - Output: Updates `github-metrics.svg` with auto-commit
 - Skip CI: Uses `[skip ci]` in commit message to prevent recursive triggers
 

@@ -20,7 +20,8 @@ jobs:
     steps:
       - uses: lowlighter/metrics@latest
         with:
-          token: ${{ secrets.METRICS_TOKEN }}
+          token: ${{ github.token }}
+          user: JonasPammer
           committer_message: "chore: update metrics [skip ci]"
 
           # configure base plugin:
@@ -31,6 +32,7 @@ jobs:
 
           # enable/configure other plugins:
           plugin_stars: true
-          plugin_wakatime: true
+          # off: since 2026-11-01 WakaTime reads need an OAuth token (wakatime.com/oauth) in WAKATIME_TOKEN
+          plugin_wakatime: false
           plugin_wakatime_token: ${{ secrets.WAKATIME_TOKEN }}
           plugin_activity: false
