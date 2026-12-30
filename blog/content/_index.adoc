@@ -13,7 +13,7 @@ __https://blog.nelhage.com/post/computers-can-be-understood/[*Computers are not 
 http://www.catb.org/~esr/writings/taoup/html/ch01s06.html[conventions] +
 https://www.stilldrinking.org/programming-sucks[dream{sp}world]
 
-https://roadmap.sh/backend[Dev] https://roadmap.sh/infrastructure[Ops]
+https://roadmap.sh/backend[Dev] https://roadmap.sh/devops[Ops]
 
 https://landscape.cncf.io/[Exhaustive Cloud and Tool Landscape]
 
