@@ -1,5 +1,5 @@
 baseURL: https://blog.jonaspammer.at/
-languageCode: en-us
+locale: en-us
 title: Jonas Pammer's Blog
 theme: PaperMod
 enableRobotsTXT: true
@@ -112,7 +112,7 @@ params:
   footer:
     hideCopyright: true
     text: ""
-  
+
 # https://gohugo.io/configuration/markup/#asciidoc
 # Tip: Run hugo --logLevel debug to examine Hugo's call to the Asciidoctor executable
 markup:
@@ -128,15 +128,14 @@ markup:
     attributes:
       # Syntax highlighting
       source-highlighter: rouge
-      rouge-style: github
+      rouge-style: github.dark  # code blocks are dark in both themes
       rouge-css: style  # Inline styles (no external CSS needed)
       # Icons
       icons: font
-      # Diagrams
+      # kbd:, btn: and menu: macros
       experimental: true
-      imagesoutdir: static/diagrams
-      imagesdir: /diagrams
-      # Kroki server for all diagram types - downloads and embeds diagrams at build time
+      # Kroki server for all diagram types - downloads diagrams at build time, into the folder of the page that uses them.
+      # Do not set imagesdir or imagesoutdir: images next to a post and diagrams would no longer be found.
       kroki-server-url: http://localhost:8000
       kroki-fetch-diagram: true
       # Table of contents
@@ -180,4 +179,3 @@ pagination:
 
 minify:
   minifyOutput: false
-

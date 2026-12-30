@@ -16,3 +16,24 @@
 .main .profile {
     min-height: 0;
 }
+
+/* center the icons on the menu's text line */
+.social-icons-header .social-icons {
+    display: flex;
+    align-items: center;
+    height: 100%;
+}
+
+/* diagrams are drawn for a light background */
+.kroki img {
+    background: #fff;
+}
+
+/* Asciidoctor wraps every block in a div, so the theme's `p:not(:last-child)` spacing never applies */
+.md-content :is(.paragraph, .ulist, .olist, .dlist, .imageblock, .literalblock):not(:last-child) {
+    margin-bottom: var(--content-gap);
+}
+
+.md-content li :is(.paragraph, .ulist, .olist):not(:last-child) {
+    margin-bottom: 0;
+}

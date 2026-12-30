@@ -44,7 +44,7 @@ jobs:
         image: yuzutech/kroki-excalidraw:latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           submodules: recursive
           fetch-depth: 0
@@ -52,6 +52,7 @@ jobs:
       - name: Setup Hugo
         uses: peaceiris/actions-hugo@v3
         with:
+          hugo-version: '0.173.2'  # raise together with the theme
           extended: true
 
       - name: Setup Ruby
@@ -66,36 +67,18 @@ jobs:
           bundle config set --local deployment 'false'
           bundle install --jobs 4 --retry 3
 
-      - name: Cache Hugo modules
-        uses: actions/cache@v4
-        with:
-          path: /home/runner/.cache/hugo_cache
-          key: ${{ runner.os }}-hugomod-${{ hashFiles('**/go.sum') }}
-          restore-keys: |
-            ${{ runner.os }}-hugomod-
-
-      - name: Cache resources folder
-        uses: actions/cache@v4
-        with:
-          path: blog/resources
-          key: ${{ runner.os }}-hugo-resources-${{ hashFiles('blog/content/**/*.adoc', 'blog/content/**/*.md') }}
-          restore-keys: |
-            ${{ runner.os }}-hugo-resources-
-
       - name: Setup Pages
         id: pages
-        uses: actions/configure-pages@v4
+        uses: actions/configure-pages@v6
 
       - name: Build with Hugo
         env:
           HUGO_ENVIRONMENT: production
           HUGO_ENV: production
-        run: |
-          hugo \
-            --gc
+        run: hugo --gc
 
       - name: Upload artifact
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v5
         with:
           path: ./blog/public
 
@@ -108,4 +91,4 @@ jobs:
     steps:
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5

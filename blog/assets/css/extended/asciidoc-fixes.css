@@ -39,6 +39,7 @@
 }
 
 .admonitionblock > table {
+  display: table !important; /* The theme makes tables as narrow as their text */
   table-layout: fixed;
   position: relative;
   width: 100%;
@@ -54,7 +55,7 @@
 }
 
 .admonitionblock td.content {
-  padding: 1.5rem 1rem 0.75rem; /* Extra top padding to prevent label clipping */
+  padding: 1.5rem 1rem 0.75rem !important; /* Extra top padding to prevent label clipping */
   background: #fafafa;
   border-radius: 0.5rem;
   width: 100%;
@@ -62,7 +63,7 @@
   overflow: visible; /* Allow label to extend above cell */
 }
 
-@media (prefers-color-scheme: dark) {
+[data-theme="dark"] {
   .admonitionblock td.content {
     background: #1a1a1a;
   }
@@ -166,7 +167,7 @@
   margin: 1rem 0;
 }
 
-@media (prefers-color-scheme: dark) {
+[data-theme="dark"] {
   .sidebarblock {
     background: #2a2a2a;
   }
@@ -197,7 +198,7 @@
   margin: 1rem 0;
 }
 
-@media (prefers-color-scheme: dark) {
+[data-theme="dark"] {
   .quoteblock,
   .verseblock {
     background: #1a1a1a;
@@ -219,7 +220,7 @@
   margin-top: 0.75rem;
 }
 
-@media (prefers-color-scheme: dark) {
+[data-theme="dark"] {
   .quoteblock .attribution {
     color: #888888;
   }
@@ -259,7 +260,7 @@
   margin: 1rem 0;
 }
 
-@media (prefers-color-scheme: dark) {
+[data-theme="dark"] {
   .exampleblock {
     background: #1a1a1a;
     border-color: #a8a8a8;
@@ -318,7 +319,7 @@ kbd {
   line-height: 1.4;
 }
 
-@media (prefers-color-scheme: dark) {
+[data-theme="dark"] {
   kbd {
     background: #2d2d2d;
     border-color: #555;
@@ -429,7 +430,9 @@ b.conum,
   color: inherit;
 }
 
-.menu {
+/* only inside .menuseq: the theme uses .menu for its navigation */
+.menuseq .menu {
+  display: inline;
   font-family: inherit;
   font-size: inherit;
 }

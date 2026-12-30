@@ -22,17 +22,6 @@
   lightbox.init();
 </script>
 
-{{- /* PWA Service Worker Registration */ -}}
-<script>
-  if ('serviceWorker' in navigator) {
-    window.addEventListener('load', function() {
-      navigator.serviceWorker.register('/sw.js').catch(function(err) {
-        console.log('ServiceWorker registration failed: ', err);
-      });
-    });
-  }
-</script>
-
 {{- /* Codepen Embed Script */ -}}
 <script src="https://cpwebassets.codepen.io/assets/embed/ei.js" async></script>
 
