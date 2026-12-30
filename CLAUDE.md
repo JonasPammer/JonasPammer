@@ -40,14 +40,19 @@ cd blog
 # Start Kroki containers before building (required for diagram generation)
 docker-compose up -d
 
-# Start local development server
+# Start local development server (never with --renderToMemory: diagrams are written to disk)
 hugo server --buildDrafts --disableFastRender
 
-# Create new post (choose based on needs):
-hugo new posts/YYYY-MM-DD-title.adoc # Text-only post (single file, named after post)
-hugo new posts/YYYY-MM-DD-title/index.adoc # Image-heavy post (page bundle, images in same folder)
+# Create a draft with its own folder; pictures go next to index.adoc and are used as image::picture.jpg[]
+hugo new content -k posts posts/YYYY-MM-DD-short-title
 
-hugo --gc --minify # Build for production
+# Check and build it as it will be published, change nothing
+uv run publish.py short-title --dry-run
+
+# Publish it: sets the date, commits only the post, pushes, waits until it is online
+uv run publish.py short-title
+
+hugo --gc # Build for production
 
 # Stop Kroki containers (optional after build)
 docker-compose down
@@ -118,7 +123,6 @@ Self-contained AsciiDoc articles explaining complex topics:
 - Giscus comments (GitHub Discussions)
 - Syntax highlighting (light/dark)
 - Copy-to-clipboard buttons on code blocks (hover to reveal)
-- PWA support
 - Reading time estimates
 - Less important: Lightbox (images/videos), Image gallery, YouTube embeds (privacy-friendly), Codepen embeds, Share buttons
 
@@ -126,8 +130,10 @@ Self-contained AsciiDoc articles explaining complex topics:
 ```
                                         #
 blog/
-├── config.toml                         # Hugo + AsciiDoc configuration
+├── config.yml                          # Hugo + AsciiDoc configuration
 ├── Gemfile                             # Asciidoctor dependencies
+├── publish.py                          # Publishes one post; `--check` tests a built site in the workflow
+├── archetypes/posts/index.adoc         # Start of a new post
 ├── content/
 │   ├── posts/
 │   │   ├── my-text-post.adoc           # Single file (text-only posts)
@@ -135,21 +141,15 @@ blog/
 │   │       ├── index.adoc
 │   │       ├── image1.jpg
 │   │       └── image2.jpg
-│   ├── about.adoc
-│   └── search.md
+│   ├── archive.adoc
+│   └── search.adoc
+├── assets/css/extended/                 # Own styles, bundled by the theme
 ├── layouts/
-│   ├── _default/
-│   │   └── index.json                   # Search index generator
-│   ├── partials/                        # head-end, footer-end, giscus, etc.
-│   ├── shortcodes/                      # image-gallery, youtube, codepen
-│   └── search/
+│   ├── _partials/                       # Overrides of theme partials: compare them after a theme update
+│   └── shortcodes/                      # image-gallery, youtube, codepen
 ├── static/
-│   ├── js/
-│   │   ├── lightbox.js
-│   │   └── copy-to-clipboard.js         # From Asciidoctor Docs UI
-│   └── css/
-│       ├── lightbox.css
-│       └── copy-button.css              # From Asciidoctor Docs UI
+│   ├── favicon*, apple-touch-icon.png
+│   └── js/copy-to-clipboard.js          # From Asciidoctor Docs UI
 └── themes/PaperMod/                     # Git submodule
 ```
 
@@ -193,27 +193,30 @@ The blog uses Kroki for diagram generation. **Historical Context:**
    Cannot invoke java.lang.reflect.Method.invoke because
    org.asciidoctor.diagram.plantuml.PlantUML.SET_LOCAL_IMAGE_LIMIT is null
    ```
-2. Diagrams were generating in wrong location (blog root instead of `static/diagrams/`)
+2. Diagrams were generating in the blog root, later in `static/diagrams/`. Hugo copies `static` before it renders
+   the pages, so a single build published none of them.
 
 **Solution Implemented:**
 - Use Kroki server (Docker containers) for ALL diagram types
 - **Gemfile:** `asciidoctor-kroki` (NOT `asciidoctor-diagram` or `asciidoctor-diagram-plantuml`)
-- **docker-compose.yml:** 4 services (kroki + mermaid + excalidraw)
-- **config.toml:**
-  - Extension: `asciidoctor-kroki`
-  - Attributes: `kroki-server-url = "http://localhost:8000"`, `kroki-fetch-diagram = true`
-  - Diagram output: `imagesoutdir = "static/diagrams"`, `imagesdir = "/blog/diagrams"`
-- **Gitignored:** `/static/diagrams/` (regenerated at build time)
+- **docker-compose.yml:** 3 services (kroki + mermaid + excalidraw)
+- **config.yml:** `asciidoctor-kroki` with `kroki-fetch-diagram`. `imagesdir` and `imagesoutdir` stay unset: diagrams then land in the
+  output folder of the page that uses them, and pictures next to a post are found.
+- `publish.py` uses https://kroki.io for its test build when no local Kroki runs
 
 **Syntax Highlighting:**
 - Asciidoctor uses Rouge for syntax highlighting (`source-highlighter = "rouge"`)
-- Theme: `rouge-style = "github"` (GitHub's syntax colors)
+- Theme: `rouge-style: github.dark` (code blocks are dark in both themes)
 - Rendering: `rouge-css = "style"` (inline styles, no external CSS needed)
 - Inline styles avoids needing to generate and commit rougify's CSS files for specific theme for all
 
 **Deployment:**
 - Automatic via GitHub Actions on push to master
-- Workflow uses peaceiris/actions-hugo@v3 and ruby/setup-ruby@v1
+- The Hugo version is pinned in the workflow; raise it together with the theme
+- The workflow stops before publishing when a page points at a picture, diagram or page that was not built
+- The repository is public: a pushed draft can be read on GitHub. Keep drafts uncommitted until `publish.py` publishes them
+- Posts carry Jonas's name: publish only after he has seen the rendered page and said yes
+- Take a post back: `git revert` its commit and push
 
 ### GitHub Actions Workflows
 
